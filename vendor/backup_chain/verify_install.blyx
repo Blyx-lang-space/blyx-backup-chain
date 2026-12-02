@@ -1,0 +1,14 @@
+use std::cli;
+use std::text;
+use verification;
+
+fn main() {
+    let failed = backup_chain_verify_install();
+    if failed != 0 {
+        stderr_line("backup_chain: installation check failed");
+        stderr_line(int_text(failed));
+        stderr_line(backup_chain_check_name(failed));
+        process_exit(1);
+    }
+    println!("backup_chain: installation checks passed");
+}

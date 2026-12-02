@@ -1,0 +1,56 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use backup_chain;
+
+pub fn backup_chain_verify_install() -> i64 {
+    let mut state = backup_chain_start();
+    state = backup_chain_step(state, "base", 4.0);
+    if (backup_chain_command(state)) != "copy_base" { return 1; }
+    state = backup_chain_step(state, "verified", 4.0);
+    if (backup_chain_command(state)) != "accept_increment" { return 2; }
+    state = backup_chain_step(state, "increment", 6.0);
+    if (backup_chain_command(state)) != "reject" { return 3; }
+    state = backup_chain_step(state, "increment", 5.0);
+    if (backup_chain_command(state)) != "record_increment" { return 4; }
+    state = backup_chain_step(state, "seal", 5.0);
+    if (backup_chain_command(state)) != "publish_manifest" { return 5; }
+    if (len(backup_chain_step([], "bad", 0.0))) != 0 { return 6; }
+    if (backup_chain_command(backup_chain_step(backup_chain_start(), "unrecognized", 0.0))) != "reject" { return 7; }
+    if (len(backup_chain_replay(args_new(), [1]))) != 0 { return 8; }
+    let mut events = args_new();
+    events = args_push(events, "base");
+    events = args_push(events, "verified");
+    events = args_push(events, "increment");
+    events = args_push(events, "seal");
+    if (backup_chain_command(backup_chain_replay(events, [4, 4, 5, 5]))) != "publish_manifest" { return 9; }
+    let branch_0 = backup_chain_step([0, 0, 0], "base", 0.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && backup_chain_command(branch_0) == "copy_base") != true { return 10; }
+    let branch_1 = backup_chain_step([1, 0, 0], "verified", 0.0);
+    if (at(branch_1, 0) == 2.0 && at(branch_1, 1) == 0.0 && backup_chain_command(branch_1) == "accept_increment") != true { return 11; }
+    let branch_2 = backup_chain_step([2, 0, 0], "increment", 1.0);
+    if (at(branch_2, 0) == 2.0 && at(branch_2, 1) == 1.0 && backup_chain_command(branch_2) == "record_increment") != true { return 12; }
+    let branch_3 = backup_chain_step([2, 0, 0], "seal", 0.0);
+    if (at(branch_3, 0) == 3.0 && at(branch_3, 1) == 0.0 && backup_chain_command(branch_3) == "publish_manifest") != true { return 13; }
+    let branch_4 = backup_chain_step([2, 0, 0], "gap", 2.0);
+    if (at(branch_4, 0) == 1.0 && at(branch_4, 1) == 2.0 && backup_chain_command(branch_4) == "restart_from_base") != true { return 14; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn backup_chain_check_name(code: i64) -> str {
+    if code == 1 { return "base 4.0: copy_base"; }
+    if code == 2 { return "verified 4.0: accept_increment"; }
+    if code == 3 { return "increment 6.0: reject"; }
+    if code == 4 { return "increment 5.0: record_increment"; }
+    if code == 5 { return "seal 5.0: publish_manifest"; }
+    if code == 6 { return "len(backup_chain_step([], \"bad\", 0.0))"; }
+    if code == 7 { return "backup_chain_command(backup_chain_step(backup_chain_start(), \"unrecognized\", 0.0))"; }
+    if code == 8 { return "len(backup_chain_replay(args_new(), [1]))"; }
+    if code == 9 { return "backup_chain_command(backup_chain_replay(events, [4, 4, 5, 5]))"; }
+    if code == 10 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && backup_chain_command(branch_0) == \"copy_base\""; }
+    if code == 11 { return "at(branch_1, 0) == 2.0 && at(branch_1, 1) == 0.0 && backup_chain_command(branch_1) == \"accept_increment\""; }
+    if code == 12 { return "at(branch_2, 0) == 2.0 && at(branch_2, 1) == 1.0 && backup_chain_command(branch_2) == \"record_increment\""; }
+    if code == 13 { return "at(branch_3, 0) == 3.0 && at(branch_3, 1) == 0.0 && backup_chain_command(branch_3) == \"publish_manifest\""; }
+    if code == 14 { return "at(branch_4, 0) == 1.0 && at(branch_4, 1) == 2.0 && backup_chain_command(branch_4) == \"restart_from_base\""; }
+    ""
+}
