@@ -1,0 +1,13 @@
+use std::cli;
+use backup_chain;
+use batch;
+
+fn main() {
+    let first = backup_chain_replay_chunk(backup_chain_start(), args_push(args_push(args_new(), "base"), "unrecognized"), [4.0, 0]);
+    let checkpoint = backup_chain_resume(first);
+    let tail = backup_chain_replay_chunk(checkpoint, args_push(args_push(args_push(args_new(), "verified"), "increment"), "seal"), [4.0, 5.0, 5.0]);
+    println!("Accepted events before retry");
+    println!(at(first, 1));
+    println!(backup_chain_command(checkpoint));
+    println!(backup_chain_command(backup_chain_resume(tail)));
+}

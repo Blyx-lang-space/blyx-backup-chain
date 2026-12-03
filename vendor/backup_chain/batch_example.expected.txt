@@ -1,0 +1,4 @@
+Accepted events before retry
+1
+copy_base
+publish_manifest
