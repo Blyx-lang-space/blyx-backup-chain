@@ -1,0 +1,16 @@
+use std::cli;
+use window;
+use backup_chain;
+
+fn main() {
+    let initial = backup_chain_cursor();
+    let first = backup_chain_replay_window(initial, 0, args_push(args_new(), "base"), [4.0]);
+    let remaining = args_push(args_push(args_push(args_push(args_new(), "base"), "verified"), "increment"), "seal");
+    let values = [4.0, 4.0, 5.0, 5.0];
+    let finished = backup_chain_replay_window(first, 0, remaining, values);
+    let repeated = backup_chain_replay_window(finished, 0, remaining, values);
+    println!(at(first, 1));
+    println!(at(finished, 1));
+    println!(at(repeated, 1));
+    println!(backup_chain_command([at(repeated, 2), at(repeated, 3), at(repeated, 4)]));
+}
